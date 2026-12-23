@@ -142,8 +142,8 @@ let text=false,step=innerWidth<760?2:4;
 const saved=parseInt(store.get('size'),10);if(saved>=0&&saved<sizes.length)step=saved;
 const list=()=>[...(text?words:pages).children];
 /* which page is under the reader's eye, and how far down it */
-function here(){const y=innerHeight*.35;for(const el of list()){const r=el.getBoundingClientRect();if(r.bottom>y)return{n:+el.dataset.n,f:Math.min(1,Math.max(0,(y-r.top)/r.height))}}return{n:18,f:1}}
-function put(p){const el=list()[p.n-1],r=el.getBoundingClientRect();scrollTo(0,Math.max(0,scrollY+r.top+r.height*p.f-innerHeight*.35))}
+function here(){if(scrollY<innerHeight*.2)return{n:1,f:0,top:true};const y=innerHeight*.35;for(const el of list()){const r=el.getBoundingClientRect();if(r.bottom>y)return{n:+el.dataset.n,f:Math.min(1,Math.max(0,(y-r.top)/r.height))}}return{n:18,f:1}}
+function put(p){if(p.top)return scrollTo(0,0);const el=list()[p.n-1],r=el.getBoundingClientRect();scrollTo(0,Math.max(0,scrollY+r.top+r.height*p.f-innerHeight*.35))}
 function setSize(){document.documentElement.style.setProperty('--fs',sizes[step]+'px');less.disabled=step===0;more.disabled=step===sizes.length-1}
 function resize(d){const p=here();step=Math.min(sizes.length-1,Math.max(0,step+d));setSize();put(p);store.set('size',step)}
 function show(t,p){text=t;pages.hidden=t;words.hidden=!t;less.hidden=more.hidden=!t;mode.textContent=t?'اصل صفحات':'بڑے حروف';store.set('view',t?'words':'pages');if(p)put(p);mark()}
